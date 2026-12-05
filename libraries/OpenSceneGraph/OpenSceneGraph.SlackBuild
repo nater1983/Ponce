@@ -80,8 +80,6 @@ find . ! -type l    -a \( \
 
 patch -p1 < $CWD/openscenegraph-3.6.5-openexr3.patch
 
-patch -p1 < $CWD/openscenegraph-3.6.5-openexr3.patch
-
 # If installed, ignore asio & OpenCASCADE
 # whose current versions at SBo cause build failure
 sed -i -e 's|FIND_PACKAGE(OpenCascade)||' -e 's|FIND_PACKAGE(Asio)||' CMakeLists.txt

@@ -6,7 +6,6 @@
 # customary to leave one space after the ':' except on otherwise blank lines.
 
       |-----handy-ruler------------------------------------------------------|
-<<<<<<<< HEAD:desktop/waybar/slack-desc
 waybar: waybar (bar for wlroots based compositors)
 waybar:
 waybar: Waybar is a highly customizable Wayland bar for Sway and Wlroots
@@ -18,16 +17,3 @@ waybar:
 waybar:
 waybar:
 waybar:
-========
-katana: katana (crawling and spidering framework)
-katana:
-katana: A next-generation crawling and spidering framework
-katana:
-katana:
-katana:
-katana: Project URL: https://github.com/projectdiscovery/katana
-katana:
-katana:
-katana:
-katana:
->>>>>>>> 975d8dc7813e09f9f2711129f1cb1328626a2faf:network/katana/slack-desc
