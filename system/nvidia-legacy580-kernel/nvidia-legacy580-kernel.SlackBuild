@@ -39,14 +39,6 @@ KERNELPATH=${KERNELPATH:-/lib/modules/${KERNEL}/build}
 
 MAJVER="${MAJVER:-$(echo $KERNEL | cut -c 1-2)}"
 
-# The nvidia-uvm open module will not build on 5.15.x,
-# so we must force the proprietary build (no problems in -current):
-if [ "$MAJVER" = "5." ]; then
-  OPEN=no
-  echo "5.15 kernel detected!  Forcing PROPRIETARY build:"
-  sleep 1
-fi
-
 if [ "${OPEN:-no}" = "yes" ]; then
   OPEN1="-open"
   OPEN2="_OPEN"
@@ -114,6 +106,23 @@ patch -p1 < $CWD/replace-strncpy.patch
   fi
   CC=${CC:-gcc} make SYSSRC=$KERNELPATH module || exit 1
 )
+
+if [ "$MAJVER" = "7." ];then
+# BEGIN BUGFIX Suspend (Thanks to Thorvard for this fix)
+OBJTOOL="$KERNELPATH/tools/objtool/objtool"
+
+if [ ! -x "$OBJTOOL" ]; then
+  echo "ERROR: objtool not found: $OBJTOOL"
+  exit 1
+fi
+
+(
+  cd kernel$OPEN1
+  "$OBJTOOL" --hacks=jump_label --module --link nvidia.ko
+  "$OBJTOOL" --hacks=jump_label --module --link nvidia-modeset.ko
+)
+# END BUGFIX Suspend
+fi
 
 mkdir -p $PKG/lib/modules/$KERNEL/kernel/drivers/video
 install -m 644 kernel$OPEN1/*.ko $PKG/lib/modules/$KERNEL/kernel/drivers/video/;

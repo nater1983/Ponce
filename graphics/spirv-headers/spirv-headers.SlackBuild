@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# Slackware build script for mediawall
+# Slackware build script for spirv-headers
 
-# Copyright 2026 GetMediaWall (team@getmediawall.com)
+# Copyright 2026 Christoph Willing	Sydney, Australia
 # All rights reserved.
 #
 # Redistribution and use of this script, with or without modification, is
@@ -24,26 +24,13 @@
 
 cd $(dirname $0) ; CWD=$(pwd)
 
-PRGNAM=mediawall
-SRCNAM=rust-mediawall
-VERSION=${VERSION:-1.0.1}
+PRGNAM=spirv-headers
+SRCNAM=SPIRV-Headers
+VERSION=${VERSION:-1.202609.0}
 BUILD=${BUILD:-1}
 TAG=${TAG:-rdlnx}
 PKGTYPE=${PKGTYPE:-txz}
-
-if [ -z "$ARCH" ]; then
-  case "$( uname -m )" in
-    i?86) ARCH=i586 ;;
-    arm*) ARCH=arm ;;
-       *) ARCH=$( uname -m ) ;;
-  esac
-
-  if [ "$ARCH" = "i586" ]; then
-    if rustc -Vv | grep host | grep i686 > /dev/null ; then
-      ARCH=i686
-    fi
-  fi
-fi
+ARCH=noarch
 
 if [ ! -z "${PRINT_PACKAGE_NAME}" ]; then
   echo "$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE"
@@ -54,24 +41,6 @@ TMP=${TMP:-/tmp/rdlnx}
 PKG=$TMP/package-$PRGNAM
 OUTPUT=${OUTPUT:-/tmp}
 
-if [ "$ARCH" = "i586" -o "$ARCH" = "i686" ]; then
-  SLKCFLAGS="-O2 -march=$ARCH -mtune=i686"
-  CARGOTARGET="--target $ARCH-unknown-linux-gnu"
-  LIBDIRSUFFIX=""
-elif [ "$ARCH" = "x86_64" ]; then
-  SLKCFLAGS="-O2 -fPIC"
-  CARGOTARGET="--target $ARCH-unknown-linux-gnu"
-  LIBDIRSUFFIX="64"
-elif [ "$ARCH" = "aarch64" ]; then
-  SLKCFLAGS="-O2 -march=armv8-a -mtune=generic -fPIC"
-  CARGOTARGET="--target $ARCH-unknown-linux-gnu"
-  LIBDIRSUFFIX="64"
-else
-  SLKCFLAGS="-O2"
-  CARGOTARGET=""
-  LIBDIRSUFFIX=""
-fi
-
 set -e
 
 rm -rf $PKG
@@ -80,31 +49,28 @@ cd $TMP
 rm -rf $SRCNAM-$VERSION
 tar xvf $CWD/$SRCNAM-$VERSION.tar.gz --no-same-owner
 cd $SRCNAM-$VERSION
-
 find . ! -type l    -a \( \
   \(     -perm /111 -a ! -perm 755 -a -exec chmod -f 755 {} + \) -o \
   \(   ! -perm /111 -a ! -perm 644 -a -exec chmod -f 644 {} + \) \)
 
-# mediawall needs Rust 1.70 or newer; Slackware 15.0 ships 1.58.
-export PATH="/opt/rust/bin:$PATH"
-if [ -z "$LD_LIBRARY_PATH" ]; then
-  export LD_LIBRARY_PATH="/opt/rust/lib$LIBDIRSUFFIX"
-else
-  export LD_LIBRARY_PATH="/opt/rust/lib$LIBDIRSUFFIX:$LD_LIBRARY_PATH"
-fi
+mkdir -p build
+cd build
+  cmake \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_DOCDIR=doc/$PRGNAM-$VERSION \
+    -DCMAKE_BUILD_TYPE=Release ..
+  make VERBOSE=1
+  make install/strip DESTDIR=$PKG
+cd ..
 
-# mediawall has no crate dependencies (Cargo.lock lists only itself),
-# so no vendor directory is needed and the build never touches the network.
-CARGO_HOME=.cargo \
-CFLAGS="$SLKCFLAGS" \
-CXXFLAGS="$SLKCFLAGS" \
-cargo build --offline --locked --release $CARGOTARGET
+find $PKG -print0 | xargs -0 file | grep -e "executable" -e "shared object" | grep ELF \
+  | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null || true
 
-mkdir -p $PKG/usr/bin
-find target -path '*/release/'$PRGNAM -type f -exec install -s -m 755 {} $PKG/usr/bin \;
-
-mkdir -p $PKG/usr/doc/$PRGNAM-$VERSION
-cp -a LICENSE README.md $PKG/usr/doc/$PRGNAM-$VERSION
+PKGDOC=$PKG/usr/doc/$PRGNAM-$VERSION
+mkdir -p $PKGDOC
+cp -a \
+  BUILD.gn CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE README.md SECURITY.md \
+  $PKGDOC
 
 mkdir -p $PKG/install
 cat $CWD/slack-desc > $PKG/install/slack-desc

@@ -83,6 +83,7 @@ QUAZIPVER=$( pkg-config --modversion quazip1-qt6 )
 
 patch -p1 < $CWD/0001-fix-add-missing-include.patch
 patch -p1 < $CWD/b68a0bed3caa5dfcfb9bbbb72cc8d78d95533eb3.patch
+patch -p1 < $CWD/1219.patch
 
 mkdir -p build
 cd build
