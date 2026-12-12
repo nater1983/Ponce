@@ -112,6 +112,11 @@ if [ -f /usr/bin/shairplay ] ; then AIRPLAY=ON; else AIRPLAY=OFF; fi
 PLATFORM="x11 gbm"
 if pkg-config --exists wayland-client++; then PLATFORM="$PLATFORM wayland"; fi
 
+# Backport some changes from Piers upstream that should help minimize
+# audio getting out of sync with faster playback speed
+# It's still not 100% with my testing, but it is much better
+patch -p1 < $CWD/fix-sync-issues-with-increased-playback-speed.patch
+
 mkdir -p $TMP/$PRGNAM-build
 cd $TMP/$PRGNAM-build
 

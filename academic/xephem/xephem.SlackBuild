@@ -7,7 +7,7 @@
 cd $(dirname $0) ; CWD=$(pwd)
 
 PRGNAM=xephem
-VERSION=${VERSION:-4.1.0}
+VERSION=${VERSION:-4.3.0}
 BUILD=${BUILD:-1}
 TAG=${TAG:-rdlnx}
 PKGTYPE=${PKGTYPE:-txz}
@@ -21,9 +21,6 @@ if [ -z "$ARCH" ]; then
   esac
 fi
 
-# If the variable PRINT_PACKAGE_NAME is set, then this script will report what
-# the name of the created package would be, and then exit. This information
-# could be useful to other scripts.
 if [ ! -z "${PRINT_PACKAGE_NAME}" ]; then
   echo "$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE"
   exit 0
@@ -50,6 +47,7 @@ else
   LIBDIRSUFFIX=""
 fi
 
+SLKCFLAGS="$SLKCFLAGS -std=gnu18"
 set -e
 
 rm -rf $PKG
@@ -104,7 +102,7 @@ find $PKG | xargs file | grep -e "executable" -e "shared object" | grep ELF \
 
 mkdir -p $PKG/usr/doc/$PRGNAM-$VERSION
 cp -a \
-  INSTALL LICENSE README.md \
+  LICENSE README.md \
   $PKG/usr/doc/$PRGNAM-$VERSION
 
 mkdir -p $PKG/install

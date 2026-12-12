@@ -102,8 +102,6 @@ find . ! -type l    -a \( \
 
 patch -p2 < $CWD/5613927a21b26768e421078dedc18be46e804ddd.patch
 
-patch -p2 < $CWD/5613927a21b26768e421078dedc18be46e804ddd.patch
-
 sed -i "s|\ -Werror||" configure.ac
 
 autoreconf -i
