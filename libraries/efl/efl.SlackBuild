@@ -110,7 +110,6 @@ cp -a $DOCS $PKG/usr/doc/$PRGNAM-$VERSION
 mkdir -p $PKG/usr/doc/$PRGNAM-$VERSION/licenses
 cp -a $LICENSES $PKG/usr/doc/$PRGNAM-$VERSION/licenses
 
-
 mkdir -p $PKG/install
 cat $CWD/slack-desc > $PKG/install/slack-desc
 cat $CWD/doinst.sh > $PKG/install/doinst.sh

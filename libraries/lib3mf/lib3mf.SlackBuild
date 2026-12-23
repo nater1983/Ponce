@@ -86,13 +86,6 @@ sed -i '/NMR_Exception_Windows.h/a#include <cstdint>' Source/Common/Platform/NMR
 # patch from fedora adapted for 2.3.2
 patch -p1 < $CWD/cmake4.0.patch
 
-# thanks to Lockywolf!
-sed -i '/#include <cstring>/a#include <cstdint>' Source/Common/Platform/NMR_EncryptionHeader.cpp
-sed -i '/NMR_Exception_Windows.h/a#include <cstdint>' Source/Common/Platform/NMR_ImportStream_Unique_Memory.cpp
-
-# patch from fedora adapted for 2.3.2
-patch -p1 < $CWD/cmake4.0.patch
-
 mkdir -p build
 cd build
   cmake \
