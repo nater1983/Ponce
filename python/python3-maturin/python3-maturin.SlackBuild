@@ -29,7 +29,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PRGNAM=python3-maturin
 SRCNAM=${PRGNAM#python3-*}
-VERSION=${VERSION:-1.16.0}
+VERSION=${VERSION:-1.17.0}
 BUILD=${BUILD:-1}
 TAG=${TAG:-rdlnx}
 PKGTYPE=${PKGTYPE:-txz}
@@ -63,7 +63,6 @@ elif [ "$ARCH" = "aarch64" ]; then
   LIBDIRSUFFIX="64"
 else
   SLKCFLAGS="-O2"
-  LIBDIRSUFFIX=""
 fi
 export CFLAGS="$SLKCFLAGS"
 
